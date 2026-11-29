@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VietaSolver Basic</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #101418;
+    color: #f1f5f9;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+}
+
+h1 {
+    color: #55d6a5;
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    color: #94a3b8;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    color: #cbd5e1;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-top: 7px;
+    border: 1px solid #475569;
+    border-radius: 9px;
+    background: #0f172a;
+    color: white;
+    font-size: 18px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background: #16a36a;
+    color: white;
+    border: 0;
+    border-radius: 9px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+button:active {
+    opacity: .7;
+}
+
+.result {
+    background: #0f172a;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.root {
+    color: #55d6a5;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.error {
+    color: #fb7185;
+}
+
+.step {
+    border-left: 3px solid #16a36a;
+    padding: 10px;
+    margin: 12px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>VietaSolver</h1>
+
+<p class="subtitle">
+Решатель квадратных уравнений методом Виета
+</p>
+
+<div class="card">
+
+<h3>Введите коэффициенты</h3>
+
+<label>Коэффициент a</label>
+<input id="a" type="number" step="any" value="1">
+
+<label>Коэффициент b</label>
+<input id="b" type="number" step="any" value="-5">
+
+<label>Коэффициент c</label>
+<input id="c" type="number" step="any" value="6">
+
+<button onclick="solve()">
+РЕШИТЬ ПО ВИЕТУ
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>Решение</h3>
+
+<div id="result" class="result">
+Введите коэффициенты и нажмите «Решить».
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function solve() {
+
+    const a = Number(document.getElementById('a').value);
+    const b = Number(document.getElementById('b').value);
+    const c = Number(document.getElementById('c').value);
+
+    const out = document.getElementById('result');
+
+    function error(msg) {
+        out.innerHTML =
+        '<span class="error">' + msg + '</span>';
+    }
+
+    if (
+        !Number.isFinite(a) ||
+        !Number.isFinite(b) ||
+        !Number.isFinite(c)
+    ) {
+        return error('Введите корректные числа.');
+    }
+
+    if (a === 0) {
+        return error(
+            'Это не квадратное уравнение: коэффициент a не может быть равен нулю.'
+        );
+    }
+
+    const p = b / a;
+    const q = c / a;
+
+    if (
+        !Number.isSafeInteger(p) ||
+        !Number.isSafeInteger(q)
+    ) {
+        return error(
+            'В этой базовой версии метод Виета ищет целочисленные корни. После деления на a коэффициенты должны быть целыми числами.'
+        );
+    }
+
+    let roots = [];
+
+    if (q === 0) {
+        roots = [0, -p];
+    } else {
+
+        const absQ = Math.abs(q);
+
+        for (let d = 1; d * d <= absQ; d++) {
+
+            if (q % d !== 0) continue;
+
+            for (const x1 of [d, -d]) {
+
+                const x2 = q / x1;
+
+                if (x1 + x2 === -p) {
+                    roots = [x1, x2];
+                    break;
+                }
+            }
+
+            if (roots.length) break;
+        }
+    }
+
+    let html =
+    '<div class="step"><b>Шаг 1. Нормализуем уравнение</b><br>';
+
+    html +=
+    'Исходное уравнение:<br>' +
+    a + 'x² + (' + b + ')x + (' + c + ') = 0<br>';
+
+    html +=
+    'Делим на ' + a + ':<br>' +
+    'x² + (' + p + ')x + (' + q + ') = 0</div>';
+
+    html +=
+    '<div class="step"><b>Шаг 2. Формулы Виета</b><br>' +
+    'x₁ + x₂ = ' + (-p) + '<br>' +
+    'x₁ · x₂ = ' + q +
+    '</div>';
+
+    if (roots.length === 0) {
+
+        html +=
+        '<div class="step error"><b>Результат</b><br>' +
+        'Целочисленная пара корней не найдена.<br>' +
+        'Возможно, корни дробные или нецелые. Эта базовая версия их не ищет.' +
+        '</div>';
+
+        out.innerHTML = html;
+        return;
+    }
+
+    const x1 = roots[0];
+    const x2 = roots[1];
+
+    html +=
+    '<div class="step"><b>Шаг 3. Подбираем числа</b><br>' +
+    'Нужны два числа, сумма которых равна ' + (-p) +
+    ' и произведение равно ' + q + '.<br>' +
+    'Подходящие числа: ' + x1 + ' и ' + x2 +
+    '.</div>';
+
+    html +=
+    '<div class="step"><b>Шаг 4. Ответ</b><br>' +
+    '<span class="root">' +
+    'x₁ = ' + x1 + '<br>' +
+    'x₂ = ' + x2 +
+    '</span></div>';
+
+    html +=
+    '<div class="step"><b>Шаг 5. Проверка</b><br>' +
+    x1 + ' + ' + x2 + ' = ' + (x1 + x2) + '<br>' +
+    x1 + ' · ' + x2 + ' = ' + (x1 * x2) + '<br>' +
+    '<span class="root">Оба условия Виета выполнены!</span>' +
+    '</div>';
+
+    out.innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
