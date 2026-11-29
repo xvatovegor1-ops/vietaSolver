@@ -1,0 +1,727 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>VietaSolver</title>
+
+<style>
+:root {
+    --bg:#101827;
+    --card:#1b2638;
+    --input:#111d2e;
+    --text:#f1f5f9;
+    --muted:#9aa9bd;
+    --accent:#37c98b;
+    --border:#2b3a50;
+    --formula:#142d32;
+    --danger:#ff6b6b;
+}
+body.light {
+    --bg:#f2f5f8;
+    --card:#fff;
+    --input:#f1f4f7;
+    --text:#172235;
+    --muted:#718096;
+    --accent:#159b68;
+    --border:#dce3eb;
+    --formula:#e7f5ee;
+    --danger:#dc4444;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+    transition:.2s;
+}
+button,input {font:inherit}
+.header {
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.brand {display:flex;align-items:center;gap:12px}
+.logo {
+    width:45px;height:45px;
+    background:var(--accent);
+    color:#08251a;
+    border-radius:13px;
+    display:grid;place-items:center;
+    font-size:25px;font-weight:bold;
+}
+.brand h1 {font-size:21px}
+.brand span {font-size:12px;color:var(--muted)}
+.theme-btn {
+    width:43px;height:43px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--text);
+    cursor:pointer;
+}
+.navigation {
+    max-width:860px;
+    margin:0 auto 25px;
+    padding:6px;
+    display:flex;
+    gap:5px;
+    background:var(--card);
+    border-radius:14px;
+    border:1px solid var(--border);
+}
+.nav-btn {
+    flex:1;
+    border:0;
+    padding:13px 6px;
+    border-radius:10px;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:14px;
+}
+.nav-btn.active {
+    background:var(--accent);
+    color:#062619;
+    font-weight:bold;
+}
+main {max-width:800px;margin:auto;padding:0 15px 40px}
+.page {display:none}
+.page.active {display:block}
+.welcome {margin:25px 0}
+.tag {
+    color:var(--accent);
+    font-size:11px;
+    letter-spacing:2px;
+    font-weight:bold;
+}
+.welcome h2 {font-size:32px;margin:12px 0}
+.welcome p,.muted {color:var(--muted);line-height:1.6}
+.card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:17px;
+    padding:22px;
+    margin-bottom:18px;
+}
+.card h3 {font-size:18px;margin-bottom:18px}
+.equation-input {
+    display:flex;
+    align-items:end;
+    gap:8px;
+}
+.field {flex:1;min-width:0}
+.field label,.trainer-answer label {
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:8px;
+}
+input {
+    width:100%;
+    background:var(--input);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:13px 9px;
+    outline:none;
+}
+input:focus {border-color:var(--accent)}
+.operator {padding-bottom:13px;color:var(--muted);font-size:13px}
+.equation-preview {
+    margin:22px 0;
+    background:var(--formula);
+    border:1px solid var(--border);
+    padding:20px;
+    border-radius:12px;
+    text-align:center;
+    font-size:23px;
+    font-weight:bold;
+    overflow-wrap:anywhere;
+}
+.primary-btn,.secondary-btn {
+    width:100%;
+    border:0;
+    border-radius:11px;
+    padding:15px;
+    cursor:pointer;
+    font-weight:bold;
+    margin-top:10px;
+}
+.primary-btn {background:var(--accent);color:#062619}
+.secondary-btn {
+    background:transparent;
+    color:var(--muted);
+    border:1px solid var(--border);
+}
+button:active {transform:scale(.98)}
+.hidden {display:none!important}
+.result {margin-top:25px}
+.answer-box {
+    background:var(--formula);
+    padding:20px;
+    border-radius:12px;
+    text-align:center;
+    font-size:22px;
+    line-height:1.8;
+    color:var(--accent);
+    font-weight:bold;
+}
+.step {
+    padding:15px;
+    border-left:3px solid var(--accent);
+    background:var(--input);
+    border-radius:0 10px 10px 0;
+    margin-bottom:12px;
+    line-height:1.7;
+}
+.step strong {color:var(--accent)}
+.formula {
+    padding:17px;
+    background:var(--formula);
+    border-radius:10px;
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+    margin:15px 0;
+    overflow-wrap:anywhere;
+}
+.card p {
+    line-height:1.7;
+    color:var(--muted);
+    margin:10px 0;
+}
+.card ul {padding-left:23px;line-height:2;color:var(--muted)}
+.success-text {color:var(--accent)!important;font-weight:bold}
+.history-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+.history-heading h3 {margin:0}
+.delete-btn {
+    background:transparent;
+    color:var(--danger);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 12px;
+    cursor:pointer;
+}
+.history-item {
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    margin-top:12px;
+    line-height:1.7;
+}
+.history-item strong {color:var(--accent)}
+.exercise {
+    padding:20px;
+    background:var(--formula);
+    border-radius:10px;
+    text-align:center;
+    font-size:23px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+.trainer-answer {margin-top:20px}
+.trainer-answer input {margin-bottom:15px}
+#exerciseFeedback {font-weight:bold;margin-top:15px}
+footer {
+    text-align:center;
+    padding:30px 15px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:2;
+    border-top:1px solid var(--border);
+}
+@media(max-width:600px) {
+    .navigation {margin:0 10px 25px;overflow-x:auto}
+    .nav-btn {min-width:65px;font-size:12px;padding:12px 4px}
+    .equation-input {gap:5px}
+    .operator {font-size:11px}
+    .field input {padding:12px 5px;font-size:16px}
+    .field label {font-size:10px}
+    .card {padding:17px}
+    .welcome h2 {font-size:28px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="brand">
+        <div class="logo">V</div>
+        <div>
+            <h1>VietaSolver</h1>
+            <span>Математика без сложностей</span>
+        </div>
+    </div>
+    <button id="themeBtn" class="theme-btn">☀️</button>
+</header>
+
+<nav class="navigation">
+    <button class="nav-btn active" data-page="calculator">Решатель</button>
+    <button class="nav-btn" data-page="theory">Теория</button>
+    <button class="nav-btn" data-page="trainer">Тренажёр</button>
+    <button class="nav-btn" data-page="history">История</button>
+</nav>
+
+<main>
+
+<!-- РЕШАТЕЛЬ -->
+<section id="calculator" class="page active">
+    <div class="welcome">
+        <span class="tag">КВАДРАТНЫЕ УРАВНЕНИЯ</span>
+        <h2>Решим уравнение?</h2>
+        <p>Введи коэффициенты и получи подробное решение.</p>
+    </div>
+
+    <div class="card">
+        <h3>Твоё уравнение</h3>
+
+        <div class="equation-input">
+            <div class="field">
+                <label>Коэффициент A</label>
+                <input type="number" id="a" value="1" step="any">
+            </div>
+            <span class="operator">x² +</span>
+            <div class="field">
+                <label>Коэффициент B</label>
+                <input type="number" id="b" value="-5" step="any">
+            </div>
+            <span class="operator">x +</span>
+            <div class="field">
+                <label>Коэффициент C</label>
+                <input type="number" id="c" value="6" step="any">
+            </div>
+        </div>
+
+        <div class="equation-preview" id="equationPreview">
+            x² − 5x + 6 = 0
+        </div>
+
+        <button id="solveBtn" class="primary-btn">Решить уравнение →</button>
+        <button id="clearBtn" class="secondary-btn">Очистить</button>
+    </div>
+
+    <div id="result" class="result hidden">
+        <div class="card">
+            <h3>Результат решения</h3>
+            <div id="answer" class="answer-box"></div>
+        </div>
+        <div class="card">
+            <h3>Подробное решение</h3>
+            <div id="steps"></div>
+        </div>
+        <div class="card">
+            <h3>Проверка корней</h3>
+            <div id="verification"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ТЕОРИЯ -->
+<section id="theory" class="page">
+    <div class="welcome">
+        <span class="tag">ОБУЧЕНИЕ</span>
+        <h2>Теория Виета</h2>
+        <p>Основные правила и формулы.</p>
+    </div>
+
+    <div class="card">
+        <h3>1. Квадратное уравнение</h3>
+        <div class="formula">ax² + bx + c = 0</div>
+        <p>a, b и c — коэффициенты, причём a ≠ 0.</p>
+    </div>
+
+    <div class="card">
+        <h3>2. Теорема Виета</h3>
+        <p>Для приведённого уравнения:</p>
+        <div class="formula">x² + px + q = 0</div>
+        <p>Сумма корней:</p>
+        <div class="formula">x₁ + x₂ = −p</div>
+        <p>Произведение корней:</p>
+        <div class="formula">x₁ · x₂ = q</div>
+    </div>
+
+    <div class="card">
+        <h3>3. Пример</h3>
+        <div class="formula">x² − 5x + 6 = 0</div>
+        <p>Ищем два числа, сумма которых равна 5, а произведение 6.</p>
+        <div class="formula">2 + 3 = 5</div>
+        <div class="formula">2 · 3 = 6</div>
+        <p class="success-text">Ответ: x₁ = 2, x₂ = 3</p>
+    </div>
+
+    <div class="card">
+        <h3>4. Дискриминант</h3>
+        <div class="formula">D = b² − 4ac</div>
+        <ul>
+            <li>D > 0 — два корня.</li>
+            <li>D = 0 — один двойной корень.</li>
+            <li>D < 0 — нет действительных корней.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>5. Обобщённая теорема Виета</h3>
+        <p>Для неприведённого уравнения:</p>
+        <div class="formula">x₁ + x₂ = −b/a</div>
+        <div class="formula">x₁ · x₂ = c/a</div>
+    </div>
+</section>
+
+<!-- ТРЕНАЖЁР -->
+<section id="trainer" class="page">
+    <div class="welcome">
+        <span class="tag">ПРАКТИКА</span>
+        <h2>Тренажёр</h2>
+        <p>Проверь, насколько хорошо ты знаешь теорему Виета.</p>
+    </div>
+
+    <div class="card">
+        <h3>Задача для тебя</h3>
+        <div id="exercise" class="exercise">Нажми кнопку, чтобы получить пример.</div>
+        <button id="newExercise" class="primary-btn">Новый пример</button>
+
+        <div id="trainerAnswer" class="trainer-answer hidden">
+            <label>Первый корень</label>
+            <input type="number" id="userX1" step="any" placeholder="x₁">
+            <label>Второй корень</label>
+            <input type="number" id="userX2" step="any" placeholder="x₂">
+            <button id="checkExercise" class="primary-btn">Проверить ответ</button>
+            <p id="exerciseFeedback"></p>
+        </div>
+    </div>
+</section>
+
+<!-- ИСТОРИЯ -->
+<section id="history" class="page">
+    <div class="welcome">
+        <span class="tag">ТВОИ РЕШЕНИЯ</span>
+        <h2>История</h2>
+        <p>Здесь сохраняются последние решения.</p>
+    </div>
+
+    <div class="card">
+        <div class="history-heading">
+            <h3>Последние примеры</h3>
+            <button id="clearHistory" class="delete-btn">Очистить</button>
+        </div>
+        <div id="historyList">
+            <p class="muted">История пока пуста.</p>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <p>VietaSolver 1.0</p>
+    <span>Создано для изучения математики</span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let history = [];
+
+try {
+    const saved = JSON.parse(localStorage.getItem("vietaHistory") || "[]");
+    history = Array.isArray(saved) ? saved : [];
+} catch {
+    history = [];
+}
+
+let currentExercise = null;
+
+function cleanNumber(n) {
+    if (Math.abs(n) < 1e-10) return 0;
+    return Number(n.toPrecision(10));
+}
+
+function format(n) {
+    return String(cleanNumber(n)).replace(".", ",");
+}
+
+function equationText(a,b,c) {
+    let result = "";
+
+    function term(value,symbol,first=false) {
+        if(value===0) return "";
+        const sign=value<0?" − ":(first?"":" + ");
+        const abs=Math.abs(value);
+        const coefficient=abs===1 && symbol!==""?"":format(abs);
+        return sign+coefficient+symbol;
+    }
+
+    result+=term(a,"x²",true);
+    result+=term(b,"x");
+    result+=term(c,"");
+
+    return result+" = 0";
+}
+
+function updatePreview() {
+    const a=Number($("a").value);
+    const b=Number($("b").value);
+    const c=Number($("c").value);
+
+    if(!["a","b","c"].every(id=>$(id).value.trim()!=="") ||
+       ![a,b,c].every(Number.isFinite)) {
+        $("equationPreview").textContent="Проверь коэффициенты";
+        return;
+    }
+
+    $("equationPreview").textContent=equationText(a,b,c);
+}
+
+["a","b","c"].forEach(id=>{
+    $(id).addEventListener("input",updatePreview);
+});
+
+function addStep(title,content) {
+    return `<div class="step"><strong>${title}</strong><br>${content}</div>`;
+}
+
+function saveHistory(item) {
+    history.unshift(item);
+    history=history.slice(0,30);
+    localStorage.setItem("vietaHistory",JSON.stringify(history));
+    renderHistory();
+}
+
+function solve() {
+    const a=Number($("a").value);
+    const b=Number($("b").value);
+    const c=Number($("c").value);
+
+    if(!["a","b","c"].every(id=>$(id).value.trim()!=="") ||
+       ![a,b,c].every(Number.isFinite)) {
+        alert("Заполни все коэффициенты корректными числами.");
+        return;
+    }
+
+    if(a===0) {
+        alert("Коэффициент A не может быть равен нулю.");
+        return;
+    }
+
+    if(![a,b,c].every(n=>Math.abs(n)<1e150)) {
+        alert("Слишком большие коэффициенты. Используй числа меньшего размера.");
+        return;
+    }
+
+    $("result").classList.remove("hidden");
+
+    const D=b*b-4*a*c;
+    const tolerance=1e-12*Math.max(1,Math.abs(b*b),Math.abs(4*a*c));
+    const discriminant=Math.abs(D)<tolerance?0:D;
+
+    let html="";
+    let answerHTML="";
+    let verifyHTML="";
+
+    html+=addStep(
+        "Шаг 1. Записываем уравнение",
+        `${equationText(a,b,c)}<br>a = ${format(a)}, b = ${format(b)}, c = ${format(c)}`
+    );
+
+    html+=addStep(
+        "Шаг 2. Находим дискриминант",
+        `D = b² − 4ac<br>D = (${format(b)})² − 4 · ${format(a)} · ${format(c)}<br>D = ${format(discriminant)}`
+    );
+
+    if(discriminant<0) {
+        answerHTML="Действительных корней нет";
+        html+=addStep("Шаг 3. Анализируем дискриминант","D < 0, поэтому действительных корней нет.");
+        html+=addStep("Итог","Уравнение не имеет решений в множестве действительных чисел.");
+        verifyHTML="Проверка действительных корней не требуется.";
+    } else {
+        const sqrtD=Math.sqrt(discriminant);
+        let x1,x2;
+
+        if(sqrtD===0) {
+            x1=x2=-b/(2*a);
+        } else {
+            const q=-0.5*(b+(b>=0?sqrtD:-sqrtD));
+            x1=q/a;
+            x2=c/q;
+        }
+
+        x1=cleanNumber(x1);
+        x2=cleanNumber(x2);
+
+        const sum=cleanNumber(-b/a);
+        const product=cleanNumber(c/a);
+
+        html+=addStep(
+            "Шаг 3. Теорема Виета",
+            `x₁ + x₂ = −b/a = ${format(sum)}<br>x₁ · x₂ = c/a = ${format(product)}`
+        );
+
+        if(discriminant===0) {
+            html+=addStep("Шаг 4. Находим двойной корень",`x = −b/(2a) = ${format(x1)}`);
+            answerHTML=`x₁ = x₂ = ${format(x1)}`;
+        } else {
+            html+=addStep(
+                "Шаг 4. Находим корни",
+                `x₁ = (−b + √D)/(2a)<br>x₂ = (−b − √D)/(2a)<br>x₁ = ${format(x1)}<br>x₂ = ${format(x2)}`
+            );
+            answerHTML=`x₁ = ${format(x1)}<br>x₂ = ${format(x2)}`;
+        }
+
+        html+=addStep(
+            "Шаг 5. Проверяем по Виету",
+            `Сумма: ${format(x1)} + ${format(x2)} = ${format(sum)}<br>Произведение: ${format(x1)} · ${format(x2)} = ${format(product)}`
+        );
+
+        const check1=cleanNumber(a*x1*x1+b*x1+c);
+        const check2=cleanNumber(a*x2*x2+b*x2+c);
+
+        verifyHTML=`
+            <div class="step">Первый корень:<br>f(${format(x1)}) = ${format(check1)}</div>
+            <div class="step">Второй корень:<br>f(${format(x2)}) = ${format(check2)}</div>
+            <p class="success-text">✓ Проверка выполнена.</p>
+        `;
+    }
+
+    $("answer").innerHTML=answerHTML;
+    $("steps").innerHTML=html;
+    $("verification").innerHTML=verifyHTML;
+
+    saveHistory({
+        equation:equationText(a,b,c),
+        answer:answerHTML.replace(/<br>/g,"; "),
+        date:new Date().toLocaleString("ru-RU")
+    });
+}
+
+$("solveBtn").addEventListener("click",solve);
+
+$("clearBtn").addEventListener("click",()=>{
+    ["a","b","c"].forEach(id=>$(id).value="");
+    updatePreview();
+    $("result").classList.add("hidden");
+});
+
+// ТЕМА
+
+function setTheme(theme) {
+    document.body.classList.toggle("light",theme==="light");
+    $("themeBtn").textContent=theme==="light"?"🌙":"☀️";
+    localStorage.setItem("vietaTheme",theme);
+}
+
+setTheme(localStorage.getItem("vietaTheme")||"dark");
+
+$("themeBtn").addEventListener("click",()=>{
+    setTheme(document.body.classList.contains("light")?"dark":"light");
+});
+
+// НАВИГАЦИЯ
+
+document.querySelectorAll(".nav-btn").forEach(button=>{
+    button.addEventListener("click",()=>{
+        document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+        button.classList.add("active");
+        $(button.dataset.page).classList.add("active");
+    });
+});
+
+// ИСТОРИЯ
+
+function escapeHTML(text) {
+    return String(text).replace(/[&<>"']/g,char=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[char]);
+}
+
+function renderHistory() {
+    if(history.length===0) {
+        $("historyList").innerHTML='<p class="muted">История пока пуста.</p>';
+        return;
+    }
+
+    $("historyList").innerHTML=history.map(item=>`
+        <div class="history-item">
+            <strong>${escapeHTML(item.equation)}</strong>
+            <p>${escapeHTML(item.answer)}</p>
+            <small class="muted">${escapeHTML(item.date)}</small>
+        </div>
+    `).join("");
+}
+
+$("clearHistory").addEventListener("click",()=>{
+    if(!confirm("Удалить всю историю решений?")) return;
+    history=[];
+    localStorage.removeItem("vietaHistory");
+    renderHistory();
+});
+
+// ТРЕНАЖЁР
+
+function generateExercise() {
+    const x1=Math.floor(Math.random()*15)-7;
+    let x2=Math.floor(Math.random()*15)-7;
+
+    if(x1===x2) x2+=1;
+
+    const b=-(x1+x2);
+    const c=x1*x2;
+
+    currentExercise={x1,x2};
+
+    $("exercise").textContent=equationText(1,b,c);
+    $("userX1").value="";
+    $("userX2").value="";
+    $("exerciseFeedback").textContent="";
+    $("trainerAnswer").classList.remove("hidden");
+}
+
+$("newExercise").addEventListener("click",generateExercise);
+
+$("checkExercise").addEventListener("click",()=>{
+    if(!currentExercise) return;
+
+    const first=Number($("userX1").value);
+    const second=Number($("userX2").value);
+
+    if($("userX1").value.trim()==="" || $("userX2").value.trim()==="" ||
+       !Number.isFinite(first) || !Number.isFinite(second)) {
+        $("exerciseFeedback").textContent="Введи оба корня.";
+        $("exerciseFeedback").style.color="var(--danger)";
+        return;
+    }
+
+    const correct=
+        (first===currentExercise.x1 && second===currentExercise.x2) ||
+        (first===currentExercise.x2 && second===currentExercise.x1);
+
+    if(correct) {
+        $("exerciseFeedback").textContent="✓ Правильно! Отличная работа!";
+        $("exerciseFeedback").style.color="var(--accent)";
+    } else {
+        $("exerciseFeedback").textContent="Пока неверно. Попробуй ещё раз!";
+        $("exerciseFeedback").style.color="var(--danger)";
+    }
+});
+
+// ЗАПУСК
+
+updatePreview();
+renderHistory();
+
+</script>
+</body>
+</html>
